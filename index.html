@@ -3639,7 +3639,14 @@
         for (const item of pieces) item.setAttribute('transform', transform);
       };
       const titleWidth = Math.min(safeWidth * (stacked ? .72 : .57), space * (stacked ? .545 : .73), 456);
-      place(headings, 955, 147, top + space * (stacked ? .155 : .186), titleWidth / 496);
+      // 모바일 제목은 양쪽 글자 크기를 유지하고, 가운데 털실만 줄여 간격을 좁힙니다.
+      const [yarn, redSheep, yearLabel] = headings;
+      const titleScale = titleWidth / 496;
+      const titleY = top + space * (stacked ? .155 : .186);
+      const inset = 46;
+      place([redSheep], 955 - inset, 147, titleY, titleScale);
+      place([yearLabel], 955 + inset, 147, titleY, titleScale);
+      place([yarn], 964.78, 126.54, titleY - 12*titleScale, titleScale * .64);
       if (stacked) {
         const scale = Math.min(safeWidth * .704 / 467, space * .623 / 630);
         const y = top + space * .594;
