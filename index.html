@@ -15,11 +15,10 @@
       cursor: var(--tuft) 10 10, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAAXNSR0IArs4c6QAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAFKADAAQAAAABAAAAFAAAAACRFdLHAAABGElEQVQ4EWNgGOyAEZcD////LwCUcwPiLiBmA+KzQHwZiPmAeDkjI+NRIE0YAA1iBOJGIP4ExLjAb6DEQSDmJWgiUFELLlOwiPfhNRCowRCLJkJChVgNBerSAuLHhHTjkJeGGcoEYwBpSyCWQeKTwpSAKUY20B0mSAYdC9MDTjZAb7ACBd4DMTdMgkT6F1A9DzAp/Ya58B9QgJlEQ5CVXwAZBhIAGwjk/AWyryGrIJEN9xnMhSD97SQagqx8GTIHzAaGow0Qg3IAqeA0UAMoa2ICoIQdEJNi6A+gemVMk5BEgAoigJgYALK4B0krbiZQoT0QfwNiXOAKUCIUtwlYZIAaZIEYVOrsBeKvQHwOiFcCsSkW5UNICABmMsYXUjuo3QAAAABJRU5ErkJggg==") 10 10, auto;
     }
     html, body { margin: 0; width: 100%; height: 100%; background: var(--paper-color); }
-    html, body, main, #band, #greetings { overflow: hidden; overflow: clip; }
-    body { position: fixed; inset: 0; }
-    html:not(.embedded), html:not(.embedded) body { overscroll-behavior: none; }
-    html:not(.embedded) #greetings { touch-action: pinch-zoom; }
-    html.embedded #greetings { touch-action: pan-y pinch-zoom; }
+    html, body { overflow: hidden; }
+    html.desktop-card, html.desktop-card body { overscroll-behavior: none; }
+    html.desktop-card body { position: fixed; inset: 0; }
+    html.desktop-card main, html.desktop-card #band { overflow: hidden; overflow: clip; }
     main {
       position: relative; height: 100%; height: 100dvh; width: 100%; isolation: isolate;
       user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
@@ -34,8 +33,12 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
-      position: absolute; inset: 0; z-index: 1;
+      position: absolute; inset: 0; z-index: 1; overflow: hidden;
     }
+    #band.compact { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    #band::-webkit-scrollbar { display: none; }
+    #greetings { position: relative; overflow: hidden; touch-action: manipulation; }
+    #band.compact #greetings { touch-action: pan-x pinch-zoom; }
 
     /* 두 겹이 연하장과 직접 섞이도록 부모에는 transform이나 z-index를 주지 않습니다. */
     @supports (mix-blend-mode: difference) and ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
@@ -83,7 +86,7 @@
 </head>
 <body>
 <main aria-label="2027년 새해 연하장" aria-describedby="instructions">
-  <p id="instructions" class="sr-only">아래쪽 점선에 마우스를 올리거나 점선을 터치해 보세요. 키보드에서는 Tab으로 들어가 방향키로 다음 인사를 읽고 Esc로 닫을 수 있습니다.</p>
+  <p id="instructions" class="sr-only">아래쪽 점선에 마우스를 올리거나 점선을 터치해 보세요. 좁은 화면에서는 좌우로 밀어 다른 점선을 볼 수 있습니다. 키보드에서는 Tab으로 들어가 방향키로 다음 인사를 읽고 Esc로 닫을 수 있습니다.</p>
   <svg class="paper" aria-hidden="true" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
     <use href="#original-paper"></use>
   </svg>
@@ -3430,8 +3433,6 @@
   <script>
   (() => {
     'use strict';
-    // 포트폴리오에 삽입했을 때만 바깥 페이지로 세로 스크롤을 넘깁니다.
-    if (window.self !== window.top) document.documentElement.classList.add('embedded');
     // 시안용 임시 문구입니다. 아래 여섯 묶음은 화면 왼쪽부터, 각 묶음 안에서도 왼쪽부터입니다.
     // 임시 문구는 예주체로 조판했습니다. 직접 수정한 문구는 이 기기의 예주체를 사용합니다.
     const messages = [
@@ -3463,7 +3464,7 @@
 
     // 1920 × 1080 원본 기준. 여섯 묶음에 같은 높이 순서를 반복합니다.
     const starts = [851, 914, 870, 827, 783, 779];
-    let angle, sin, cos, pitch, typeScale, baseline, letterGap, dashPeriod;
+    let angle, sin, cos, pitch, typeScale, baseline;
     // 36개 인사말의 예주체 윤곽입니다. 폰트가 없는 기기에서도 동일하게 표시됩니다.
     const artwork = [
       {"height":24.475,"left":0.793,"midY":-7.512,"shapes":["M14.65 0.83C14.55 1.65 17.25 1.68 17.15 0.83C16.93 -0.9 16.83 -4.75 16.83 -8.28C17.9 -8.38 19.2 -8.38 20.3 -8.28C20.3 -3.93 20.2 0.78 19.95 3.3C19.88 4.13 22.73 4.15 22.65 3.3C22.2 -1.35 22.2 -13.45 22.5 -17.28L22.65 -18.1C22.68 -18.33 22.55 -18.48 22.38 -18.6C21.68 -19.13 19.75 -19.75 18.58 -19.75C18.05 -19.75 18 -18.95 18.4 -18.8C18.88 -18.63 19.63 -18.23 19.83 -17.9C19.93 -17.75 20.05 -17.5 20.08 -17.23C20.2 -15.78 20.28 -13.03 20.3 -9.93C19.2 -9.83 17.9 -9.83 16.85 -9.93C16.85 -12.23 16.93 -14.25 17.03 -15.18C17.05 -15.38 17.15 -15.78 17.15 -15.98C17.15 -16.18 17.05 -16.3 16.88 -16.43C16.15 -16.93 14.15 -17.38 13.23 -17.28C12.75 -17.23 12.75 -16.5 13.13 -16.4C13.5 -16.3 14.2 -16 14.5 -15.7C14.65 -15.55 14.75 -15.4 14.78 -15.13C15.05 -12.65 15.05 -2.33 14.65 0.83ZM3.03 -2.13C5.18 -4.25 6.75 -6.6 8.18 -9.15C9.5 -8.15 10.98 -5.53 11.3 -3.98C11.4 -3.4 14.05 -4 13.58 -5.43C13.1 -6.9 10.13 -9.6 8.78 -10.25L9.98 -12.6L10.4 -13.33C10.55 -13.68 10.65 -13.95 10.25 -14.4C9.6 -15.1 7.7 -15.88 6.93 -15.95C6.28 -16.03 5.78 -15.15 6.33 -14.9C7 -14.58 7.58 -14.15 7.95 -13.73C8.13 -13.48 8.13 -13.35 8.05 -13.18C7 -9.68 3.8 -6.05 0.98 -3.8C0.18 -3.18 2.23 -1.33 3.03 -2.13Z","M33.28 -1.98C35.8 -1.98 37.7 -3.33 37.7 -5.68C37.7 -8.03 35.8 -9.15 33.28 -9.15C30.75 -9.15 28.85 -8.03 28.85 -5.68C28.85 -3.33 30.75 -1.98 33.28 -1.98ZM33.28 -3.38C31.85 -3.38 31.1 -4.18 31.1 -5.68C31.1 -7.2 31.85 -7.98 33.28 -7.98C34.7 -7.98 35.45 -7.2 35.45 -5.68C35.45 -4.18 34.7 -3.38 33.28 -3.38ZM27.3 -10.2C30.33 -10.53 35.92 -10.58 38.28 -10.38C39.03 -10.3 39.05 -11.95 38.28 -11.88C35.95 -11.68 30.25 -11.7 27.3 -11.98C26.53 -12.05 26.58 -10.13 27.3 -10.2ZM35.95 -14.3C34.78 -15.48 32.03 -16.25 30.18 -16.13C29.3 -16.08 29.13 -14.38 29.65 -14.38C32.6 -14.45 34.78 -13.55 35.53 -13.08C36 -12.8 36.75 -13.48 35.95 -14.3ZM39.65 0.83C39.55 1.65 42.08 1.68 41.98 0.83C41.75 -0.9 41.65 -4.75 41.65 -8.28C42.7 -8.38 43.78 -8.38 44.8 -8.28C44.8 -3.9 44.7 0.78 44.45 3.3C44.38 4.13 47.23 4.15 47.15 3.3C46.7 -1.35 46.7 -13.45 47 -17.28L47.15 -18.1C47.18 -18.33 47.05 -18.48 46.88 -18.6C46.18 -19.13 44.25 -19.75 43.08 -19.75C42.55 -19.75 42.5 -18.95 42.9 -18.8C43.38 -18.63 44.13 -18.23 44.33 -17.9C44.43 -17.75 44.55 -17.5 44.58 -17.23C44.7 -15.78 44.78 -13.03 44.8 -9.93C43.78 -9.83 42.7 -9.83 41.68 -9.93C41.68 -12.2 41.75 -14.25 41.85 -15.18C41.88 -15.38 41.98 -15.78 41.98 -15.98C41.98 -16.18 41.88 -16.3 41.7 -16.43C40.98 -16.93 39.15 -17.38 38.23 -17.28C37.75 -17.23 37.75 -16.5 38.13 -16.4C38.5 -16.3 39.2 -16.05 39.5 -15.7C39.65 -15.55 39.75 -15.4 39.78 -15.13C40.05 -12.65 40.05 -2.33 39.65 0.83Z","M64.13 -9.88C64.08 -9.2 66.63 -9.23 66.55 -9.93L66.53 -10.13L68.3 -10.18C68.4 -9.43 68.43 -8.05 68.35 -7.08C63.95 -7.1 59.88 -7.2 58.75 -7.43C58 -7.58 58.03 -5.43 58.75 -5.55C61.3 -6.03 78.35 -6.03 80.72 -5.55C81.45 -5.4 81.47 -7.58 80.72 -7.43C79.63 -7.2 75.5 -7.1 71.05 -7.08C70.97 -8 71 -9.4 71.13 -10.2L73.05 -10.13L73.05 -10.05C72.95 -9.38 75.47 -9.33 75.45 -10.03C75.3 -12.1 75.35 -14.9 75.55 -17.05L75.65 -17.8C75.65 -18.03 75.53 -18.18 75.22 -18.33C74.65 -18.65 73.03 -19 72.1 -18.98C71.65 -18.98 71.63 -18.13 71.95 -18.05C72.3 -17.98 72.83 -17.7 72.97 -17.55C73.13 -17.38 73.15 -17.23 73.18 -16.95L73.25 -15.53C71.25 -15.43 68.35 -15.43 66.22 -15.5L66.3 -16.6C66.3 -16.78 66.35 -17.15 66.38 -17.35C66.4 -17.55 66.3 -17.75 66 -17.85C65.35 -18.05 63.75 -18.25 62.8 -18.13C62.35 -18.08 62.33 -17.4 62.68 -17.3C63.03 -17.25 63.5 -17.13 63.73 -16.98C63.88 -16.85 63.95 -16.73 63.98 -16.48C64.18 -14.33 64.25 -11.88 64.13 -9.88ZM63.93 -1.73C65.8 -2.03 70.68 -2.1 73.55 -2.03C73.63 -0.1 73.58 2.38 73.43 3.68C73.33 4.48 76.38 4.48 76.28 3.68C76.05 2.05 76.05 -1.38 76.22 -3.25C76.3 -3.93 73.8 -3.95 73.5 -3.4C70.58 -3.23 65.65 -3.28 63.8 -3.53C63.03 -3.63 63.2 -1.6 63.93 -1.73ZM66.38 -11.25C66.28 -12.2 66.22 -13.28 66.22 -14.28C68.35 -14.35 71.28 -14.35 73.25 -14.25C73.25 -13.25 73.22 -12.23 73.15 -11.25C71.2 -11.15 68.4 -11.15 66.38 -11.25Z","M106.55 -7.88C106.48 -7.05 109.17 -7.03 109.1 -7.88C109.03 -8.65 108.98 -9.4 108.95 -10.13C110.6 -10.1 111.6 -9.98 112.95 -9.75C113.92 -9.6 113.57 -12.28 112.53 -12.05C111.23 -11.78 110.45 -11.65 108.87 -11.55C108.82 -13.6 108.87 -15.63 109.07 -17.55C109.1 -17.75 109.2 -18.15 109.2 -18.35C109.2 -18.55 109.1 -18.68 108.92 -18.8C108.2 -19.3 105.95 -19.6 105.03 -19.48C104.55 -19.4 104.55 -18.73 104.92 -18.6C105.3 -18.48 106 -18.28 106.35 -17.98C106.48 -17.85 106.55 -17.78 106.57 -17.5C106.85 -14.53 106.85 -11.15 106.55 -7.88ZM92.6 -7.73C92.57 -7.03 95.12 -7.1 95.03 -7.83L94.98 -8.2C97.25 -8.33 99.82 -8.28 101.73 -8.1C102.48 -8.03 102.5 -9.7 101.73 -9.63L101.67 -9.63C101.65 -11.68 101.85 -13.9 102.23 -16.13C102.32 -16.75 99.9 -16.85 99.75 -16.28C98.05 -16.15 96.42 -16.15 94.67 -16.25C94.65 -16.38 94.5 -16.53 94.25 -16.63C93.57 -16.85 92.05 -17.05 91.07 -16.93C90.6 -16.88 90.62 -16.13 91 -16.08C91.37 -16 91.73 -15.85 91.95 -15.68C92.05 -15.6 92.15 -15.48 92.23 -15.2C92.53 -12.95 92.67 -10.48 92.6 -7.73ZM101.78 2.95C102.03 2.85 102.07 2.18 101.78 2.28C100.82 2.6 99.15 2.88 97.62 2.9C97.53 1.93 97.48 -2.23 97.67 -3.13C97.7 -3.23 97.8 -3.65 97.8 -3.83C97.8 -4.08 97.65 -4.2 97.4 -4.33C96.85 -4.6 94.4 -5 93.65 -4.88C93.23 -4.83 93.28 -4.08 93.55 -4.03C93.95 -3.95 94.48 -3.75 94.73 -3.53C94.9 -3.38 94.95 -3.25 94.98 -3.08C95.12 -2.18 95.07 1.85 95 3.65C94.98 4.05 95.73 4.05 96.1 4.03C98 3.93 100.73 3.4 101.78 2.95ZM106.37 4.73C108.42 4.73 109.98 3.7 109.98 1.7C109.98 -0.28 108.42 -1.3 106.37 -1.3C104.2 -1.3 102.73 -0.28 102.73 1.7C102.73 3.7 104.2 4.73 106.37 4.73ZM106.32 3.8C104.9 3.8 104.35 2.88 104.35 1.68C104.35 0.6 104.9 -0.45 106.32 -0.45C107.73 -0.45 108.23 0.6 108.23 1.68C108.23 2.88 107.73 3.8 106.32 3.8ZM101.07 -2.03C103.1 -2.65 109.65 -2.55 111.6 -2.08C112.25 -1.93 112.28 -3.65 111.6 -3.5C109.65 -3.08 103 -3.08 100.95 -3.55C100.28 -3.7 100.42 -1.83 101.07 -2.03ZM108.87 -5.33C107.85 -6.25 105.67 -6.8 104.03 -6.73C103.28 -6.7 103.15 -5.3 103.6 -5.33C106.17 -5.43 107.87 -4.73 108.55 -4.35C108.95 -4.1 109.62 -4.65 108.87 -5.33ZM94.82 -9.53C94.62 -11.48 94.57 -13.23 94.6 -14.9C96.37 -15 98.03 -15 99.78 -14.88C99.8 -13.03 99.73 -11.25 99.53 -9.5C97.98 -9.45 96.3 -9.48 94.82 -9.53Z","M122.62 -4.8C126.32 -4.8 128.25 -6.73 128.25 -9.65C128.25 -12.58 126.32 -14.5 122.62 -14.5C119.15 -14.5 117.05 -12.58 117.05 -9.65C117.05 -6.73 119.15 -4.8 122.62 -4.8ZM122.73 -6.33C120.23 -6.33 119.55 -8.03 119.55 -9.65C119.55 -11.28 120.23 -12.98 122.73 -12.98C125.23 -12.98 125.9 -11.28 125.9 -9.65C125.9 -8.03 125.23 -6.33 122.73 -6.33ZM132.65 3.33C132.57 4.15 135.63 4.18 135.55 3.33C135.17 -1.2 135 -13.45 135.42 -17.48C135.45 -17.68 135.55 -18.08 135.55 -18.28C135.55 -18.48 135.45 -18.6 135.27 -18.73C134.55 -19.23 132.15 -19.53 131.23 -19.4C130.75 -19.33 130.75 -18.63 131.13 -18.53C131.5 -18.43 132.25 -18.15 132.55 -17.9C132.7 -17.78 132.75 -17.7 132.77 -17.43C133.17 -13.45 133.02 -1.2 132.65 3.33Z","M149.75 -5.8C149.73 -5.1 152.2 -5.13 152.12 -5.85C152.1 -6.13 152.07 -6.38 152.07 -6.63C153.77 -6.73 155.32 -6.73 156.95 -6.63L156.92 -6.25C156.87 -5.55 159.12 -5.48 159.07 -6.2C158.95 -9 159.05 -13.35 159.25 -15.63L159.32 -16.43C159.35 -16.63 159.23 -16.78 158.9 -16.95C158.27 -17.3 156.98 -17.63 155.98 -17.63C155.48 -17.63 155.45 -16.85 155.82 -16.75C156.2 -16.65 156.67 -16.43 156.87 -16.25C157.1 -16.08 157.1 -15.88 157.12 -15.6C157.17 -14.88 157.17 -13.95 157.17 -12.98C155.45 -12.85 153.7 -12.85 151.87 -12.95L151.87 -14.95L151.92 -15.75C151.95 -15.95 151.87 -16.1 151.55 -16.25C150.87 -16.55 149.32 -16.73 148.32 -16.58C147.85 -16.5 147.82 -15.75 148.2 -15.7C148.57 -15.65 149.02 -15.48 149.27 -15.33C149.4 -15.25 149.52 -15.1 149.55 -14.83C149.75 -12.58 149.87 -8.55 149.75 -5.8ZM163.67 -5.68C163.57 -4.75 166.5 -4.73 166.4 -5.68C166.27 -6.75 166.2 -8.1 166.18 -9.5C167.75 -9.45 168.73 -9.33 169.98 -9.13C170.95 -8.98 170.6 -11.65 169.55 -11.43C168.27 -11.15 167.6 -11.05 166.15 -10.95C166.13 -13.35 166.18 -15.73 166.33 -17.18L166.48 -18C166.5 -18.23 166.38 -18.38 166.2 -18.5C165.5 -19.03 163.4 -19.65 162.23 -19.65C161.7 -19.65 161.65 -18.85 162.05 -18.7C162.52 -18.53 163.27 -18.13 163.48 -17.8C163.57 -17.65 163.7 -17.4 163.73 -17.13C164 -14.6 164.02 -8.83 163.67 -5.68ZM154.48 -2.25L155.37 -2.3C155.42 -0.63 155.37 2.4 155.27 3.53C155.25 3.93 156.07 3.98 156.75 3.95C160 3.83 164.73 3.83 166.93 3.98C167.83 4.03 167.83 1.85 166.93 2.03C164.55 2.5 160.62 2.7 157.95 2.53C157.9 1.8 157.92 -0.98 157.98 -2.38C160.8 -2.43 164.27 -2.43 165.88 -2.25C166.63 -2.18 166.68 -3.85 165.9 -3.75C163.55 -3.48 156.67 -3.5 154.45 -3.65C153.67 -3.7 153.75 -2.2 154.48 -2.25ZM152 -7.78C151.92 -9.13 151.9 -10.55 151.9 -11.83C153.73 -11.93 155.42 -11.93 157.17 -11.8C157.15 -10.45 157.12 -9.05 157.05 -7.78C155.4 -7.68 153.73 -7.68 152 -7.78Z","M184.18 -5.98C187.87 -5.98 190.05 -7.9 190.05 -10.93C190.05 -13.95 187.98 -16 184.18 -16C180.4 -16 178.3 -13.95 178.3 -10.93C178.3 -7.9 180.5 -5.98 184.18 -5.98ZM184.18 -7.53C181.45 -7.53 180.73 -9.28 180.73 -10.93C180.73 -12.58 181.45 -14.33 184.18 -14.33C186.9 -14.33 187.62 -12.58 187.62 -10.93C187.62 -9.28 186.9 -7.53 184.18 -7.53ZM173.2 0.2C176.75 -0.33 191.77 -0.33 195.15 0.2C195.9 0.33 195.93 -1.83 195.15 -1.68C191.8 -1.03 176.68 -1.03 173.2 -1.68C172.43 -1.83 172.48 0.3 173.2 0.2Z","M212.3 0.83C212.2 1.65 214.83 1.68 214.73 0.83C214.33 -2.33 214.33 -12.65 214.6 -15.18C214.62 -15.38 214.73 -15.78 214.73 -15.98C214.73 -16.18 214.62 -16.3 214.45 -16.43C213.73 -16.93 211.8 -17.38 210.87 -17.28C210.4 -17.23 210.4 -16.5 210.77 -16.4C211.15 -16.3 211.85 -16 212.15 -15.7C212.3 -15.55 212.4 -15.4 212.43 -15.13C212.5 -14.38 212.58 -12.8 212.6 -11C210.93 -10.95 209.8 -11 208.3 -11.25C207.27 -11.4 207.65 -8.95 208.62 -9.15C210.1 -9.45 210.95 -9.55 212.62 -9.58C212.65 -5.73 212.55 -1.13 212.3 0.83ZM217.08 3.3C217 4.13 219.85 4.15 219.77 3.3C219.33 -1.35 219.33 -13.45 219.63 -17.28L219.77 -18.1C219.8 -18.33 219.68 -18.48 219.5 -18.6C218.8 -19.13 216.88 -19.75 215.7 -19.75C215.18 -19.75 215.12 -18.95 215.52 -18.8C216 -18.63 216.75 -18.23 216.95 -17.9C217.05 -17.75 217.18 -17.5 217.2 -17.23C217.52 -13.45 217.52 -1.35 217.08 3.3ZM200 -1.75C202.02 -3.75 203.45 -5.93 204.75 -8.28C206.05 -7.28 207.4 -4.68 207.7 -3.1C207.83 -2.53 210.55 -3.1 210.05 -4.55C209.6 -6 206.7 -8.5 205.27 -9.25L206.83 -12.3L207.25 -13.05C207.43 -13.4 207.52 -13.68 207.1 -14.13C206.45 -14.85 204.5 -15.65 203.7 -15.73C203.05 -15.8 202.55 -14.9 203.1 -14.63C203.77 -14.33 204.37 -13.9 204.77 -13.45C204.93 -13.2 204.93 -13.08 204.87 -12.88C203.77 -9.33 200.8 -5.75 197.9 -3.45C197.08 -2.8 199.18 -0.93 200 -1.75Z","M234.68 -7.15C238.27 -7.15 240.25 -8.9 240.25 -11.83C240.25 -14.78 238.35 -16.83 234.68 -16.83C231 -16.83 229.1 -14.78 229.1 -11.83C229.1 -8.9 231.1 -7.15 234.68 -7.15ZM234.68 -8.5C232.02 -8.5 231.43 -10.25 231.43 -11.83C231.43 -13.43 232.02 -15.13 234.68 -15.13C237.33 -15.13 237.93 -13.43 237.93 -11.83C237.93 -10.25 237.33 -8.5 234.68 -8.5ZM223.7 0.83C227.25 0.3 242.27 0.3 245.65 0.83C246.4 0.95 246.43 -1.2 245.65 -1.05C244.6 -0.85 242.27 -0.7 239.5 -0.63C239.62 -2.18 239.95 -4.35 240.08 -4.75C240.15 -4.95 240.25 -5.35 240.25 -5.55C240.25 -5.75 240.18 -5.88 240 -6.03C239.3 -6.55 237.08 -6.95 236.15 -6.88C235.65 -6.83 235.6 -6.1 236 -6C236.62 -5.83 237.1 -5.4 237.23 -4.85C237.33 -4.4 237.4 -2.1 237.37 -0.58C235.9 -0.55 234.48 -0.55 233 -0.58C232.93 -2.13 233.02 -4.48 233.12 -5C233.18 -5.2 233.23 -5.58 233.23 -5.8C233.23 -6 233.1 -6.13 232.93 -6.23C232.18 -6.7 229.85 -6.85 228.95 -6.68C228.48 -6.58 228.5 -5.88 228.87 -5.8C229.5 -5.68 230.02 -5.43 230.25 -4.8C230.37 -4.4 230.7 -2.13 230.8 -0.6C227.65 -0.68 224.93 -0.83 223.7 -1.05C222.93 -1.2 222.98 0.93 223.7 0.83Z"],"title":"새해 복 많이 받으세요","width":245.429},
@@ -3527,32 +3528,12 @@
     const lines = messages.map(() => {
       const stroke = svg('line', {x1: 0, y1: 0, y2: 0});
       stitches.append(stroke);
-      return {stroke, from: 0};
+      return {stroke};
     });
     let current = -1;
     let source = '';
     const keys = [];
-    // 좁은 화면에서 글자와 겹치는 구간만 비워 둡니다. 점선과 터치 영역의 위치는 고정입니다.
-    function clearSpace(i) {
-      lines.forEach((line, k) => {
-        const offset = (k - i) * pitch;
-        const behind = i >= 0 && offset > 0 && offset < letterGap - 0.01;
-        let from = 0;
-        if (behind) {
-          const shift = (lines[i].y - line.y - offset * cos) / sin;
-          const stop = shift + artwork[i].width * typeScale + 6;
-          // 온전한 점선 한 주기씩만 비워 두면 나머지 땀이 움직이지 않습니다.
-          from = Math.max(0, Math.ceil(stop / dashPeriod) * dashPeriod);
-        }
-        from = Math.min(from, line.reach + 12);
-        if (from !== line.from) {
-          line.stroke.setAttribute('x1', from);
-          line.from = from;
-        }
-      });
-    }
     function paint(i) {
-      clearSpace(i);
       const line = lines[i];
       const design = artwork[i];
       const group = svg('g', {transform: line.transform});
@@ -3596,12 +3577,10 @@
       if (current !== -1) keys[current].setAttribute('aria-pressed', 'false');
       current = i;
       source = i === -1 ? '' : via;
-      if (current === -1) {
-        clearSpace(-1);
-        return lettering.replaceChildren();
-      }
+      if (current === -1) return lettering.replaceChildren();
       keys[current].setAttribute('aria-pressed', 'true');
       paint(i);
+      if (via !== 'mouse') reveal(i,true);
     }
     function clear() { select(-1, ''); }
     function focusIndex(i) {
@@ -3641,7 +3620,21 @@
     const clamp = (low, value, high) => Math.max(low, Math.min(value, high));
     const depth = starts.map(y => (1080 - y) / 301);
     const maxWord = Math.max(...artwork.map((d, i) => d.width / depth[i % depth.length]));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const coarse = window.matchMedia('(any-pointer: coarse)');
+    const desktop = window.matchMedia('(min-width: 960px) and (hover: hover) and (pointer: fine)');
+    // 독립된 노트북 화면에서만 트랙패드 이동을 막고, 브라우저 확대와 포트폴리오 스크롤은 유지합니다.
+    function lockWheel(event) {
+      if (!event.ctrlKey && !event.metaKey && event.cancelable) event.preventDefault();
+    }
+    function syncDesktop() {
+      const fixed = desktop.matches && window.self === window.top;
+      document.documentElement.classList.toggle('desktop-card', fixed);
+      if (fixed) window.addEventListener('wheel', lockWheel, {passive: false});
+      else window.removeEventListener('wheel', lockWheel);
+    }
+    syncDesktop();
+    desktop.addEventListener?.('change', syncDesktop);
     let compact = false, sizeKey = '', leftInset = 0, rightInset = 0;
     let pendingTap = null;
     function placeArtwork(w, h, top, hem, stacked) {
@@ -3682,6 +3675,16 @@
         place(lastPair, 959.56, 491.2, y, scale);
       }
     }
+    function reveal(i, animate) {
+      if (!compact || i < 0) return;
+      const line = lines[i], edge = 12;
+      const left = line.x - leftInset - edge;
+      const right = line.x + line.reach * cos + rightInset + edge;
+      const x = band.scrollLeft;
+      if (x <= left && x + band.clientWidth >= right) return;
+      const center = (left + right - band.clientWidth) / 2;
+      band.scrollTo({left: center, behavior: animate && !reduced.matches ? 'smooth' : 'instant'});
+    }
     function fitCard() {
       const w = band.clientWidth, h = band.clientHeight;
       if (!w || !h) return;
@@ -3689,52 +3692,50 @@
       const inset = side => parseFloat(style.getPropertyValue('--safe-' + side)) || 0;
       const top = inset('top'), bottom = inset('bottom');
       leftInset = inset('left'); rightInset = inset('right');
-      const key = [w,h,top,bottom,leftInset,rightInset,coarse.matches].join();
+      const key = [w,h,top,bottom,leftInset,rightInset,coarse.matches,desktop.matches].join();
       if (key === sizeKey) return;
       sizeKey = key;
+      const scrollRange = band.scrollWidth - w;
+      const progress = compact && scrollRange > 0 ? band.scrollLeft / scrollRange : null;
       const stacked = w / h < .705;
-      compact = w < 1024 || w / h < 1.12 || (coarse.matches && w < 1280);
+      compact = !desktop.matches && (w < 1024 || w / h < 1.12 || (coarse.matches && w < 1280));
+      band.classList.toggle('compact', compact);
       pendingTap = null;
       if (source === 'mouse') clear();
-      let hem = 0, span = 0, firstFoot = 0, viewWidth = 1920, end = 1080, pad = 0;
+      let hem = 0, span = 0, firstFoot = 0, trackWidth = 1920, end = 1080, pad = 0;
       if (compact) {
-        // 글자의 가독성을 유지하고, 양쪽 가장자리와 대각선 길이를 뺀 폭에 36줄을 배치합니다.
-        viewWidth = w;
+        // 왼쪽부터 36개의 점선을 스크롤로 이어 두고, 글자는 화면 폭과 높이에 맞춥니다.
         const landscape = w > h * 1.12;
-        const safeWidth = w - 2 * Math.max(leftInset, rightInset);
-        const room = Math.max(1, h - top - bottom);
-        const typeSize = Math.min(clamp(14, Math.min(safeWidth/24, room/33), 21), safeWidth/22, room/21);
+        const typeSize = clamp(14, Math.min(w/24, (h-top-bottom)/33), 21);
         typeScale = typeSize / 25;
+        // 인사말보다 넓은 간격을 남기고, 작은 화면에서도 터치 폭은 24px 이상으로 둡니다.
+        pitch = clamp(24, typeSize * 1.5, 32);
         const textRun = maxWord * typeScale + 7;
-        const upper = Math.sin((stacked ? 55 : 47.62) * Math.PI / 180);
-        pad = bottom + Math.max(10, typeSize * .76);
+        const upper = Math.sin((stacked ? 53 : 47.62) * Math.PI / 180);
+        pad = bottom + Math.max(12, typeSize * .76);
         const available = h - top - pad;
         const fraction = landscape ? .336 : stacked ? .267 : .284;
-        const minSpan = Math.min(available * .35, textRun * .78);
-        sin = Math.min(upper, Math.max(minSpan, available * fraction) / textRun);
+        sin = Math.min(upper, available * fraction / textRun);
         angle = Math.asin(sin) * 180 / Math.PI;
         cos = Math.cos(angle * Math.PI / 180);
         span = Math.max(textRun * sin, Math.min(available * (stacked ? .218 : .222), typeSize * 12.5));
         hem = span + pad;
-        const margin = Math.max(leftInset, rightInset) + Math.max(14, typeSize * 1.15);
-        const run = hem * cos / sin;
-        firstFoot = margin + run;
-        pitch = (w - 2*margin - run) * sin / (lines.length - 1);
-        letterGap = Math.ceil((typeSize * 1.32 + 2) / pitch) * pitch;
+        firstFoot = leftInset + 18 + (span * depth[0] + pad) * cos / sin;
+        trackWidth = Math.ceil(firstFoot + (lines.length - 1)*pitch/sin + rightInset + 20);
         end = h;
       } else {
-        pitch = letterGap = 32; typeScale = 23/25;
+        pitch = 32; typeScale = 23/25;
         angle = 47.62; sin = Math.sin(angle*Math.PI/180); cos = Math.cos(angle*Math.PI/180);
         end = Math.min(1140, Math.max(1080, 540 + 960*h/w));
         firstFoot = 1099 - (lines.length - 1) * pitch / sin / 2 + (end-1080)*cos/sin;
       }
-      baseline = -letterGap/2 + 7.25*typeScale;
+      baseline = -pitch/2 + 7.25*typeScale;
       placeArtwork(w,h,top,hem,stacked);
-      stage.setAttribute('viewBox', '0 0 ' + viewWidth + ' ' + end);
-      surface.setAttribute('width', viewWidth);
+      stage.style.width = compact ? trackWidth + 'px' : '100%';
+      stage.setAttribute('viewBox', '0 0 ' + trackWidth + ' ' + end);
+      surface.setAttribute('width', trackWidth);
       surface.setAttribute('height', end);
-      const mark = compact ? clamp(.33, Math.min(typeScale/.92, pitch/9), 1) : 1;
-      dashPeriod = (4.65 + 6.2) * mark;
+      const mark = compact ? clamp(.65, typeScale/.92, 1) : 1;
       stitches.setAttribute('stroke-width', 2.32 * mark);
       stitches.setAttribute('stroke-dasharray', (4.65*mark) + ' ' + (6.2*mark));
       lines.forEach((line,i) => {
@@ -3750,12 +3751,15 @@
         keys[i].setAttribute('y',compact ? -pitch/2 : -14);
         keys[i].setAttribute('height',compact ? pitch : 28);
       });
-      if (current >= 0) paint(current);
+      const initial = Math.max(0, firstFoot - leftInset - Math.min(w * .11, 1.35 * pitch / sin));
+      band.scrollLeft = compact ? (progress === null ? initial : progress * (trackWidth - w)) : 0;
+      if (current >= 0) { paint(current); reveal(current,false); }
     }
     fitCard();
     if (typeof ResizeObserver === 'function') new ResizeObserver(fitCard).observe(band);
     window.addEventListener('resize', fitCard);
     coarse.addEventListener?.('change',fitCard);
+    desktop.addEventListener?.('change',fitCard);
     // 점과 점 사이에서도 같은 줄을 유지합니다. 선을 바꿀 때는 이전 글자를 즉시 지웁니다.
     function hit(x, y, touch) {
       let result = -1, nearest = touch ? Math.max(22,pitch/2) : compact ? pitch/2 : 14.5;
@@ -3768,7 +3772,7 @@
         // 글자 윗획을 지날 때 바로 옆 점선으로 인사가 바뀌지 않게 합니다.
         if (i === current && along > -3 && along < length+3 && normal < 0) {
           const overWords = along <= 1.5 + artwork[i].width * typeScale;
-          reading = normal >= (overWords ? 4 - letterGap : Math.max(-23, 8 - pitch));
+          reading = normal >= (overWords ? 4 - pitch : Math.max(-23, 8 - pitch));
         }
       });
       if (!touch && source === 'mouse' && reading) return current;
@@ -3800,9 +3804,10 @@
         return;
       }
       select(touch && current === i ? -1 : i, touch ? 'touch' : 'mouse');
+      if (!touch && compact && i >= 0) reveal(i,true);
       moveWool(e);
     });
-    // 손가락을 밀거나 화면을 돌릴 때는 인사말을 열지 않습니다.
+    // 원래의 터치 스크롤을 유지합니다. 손을 뗄 때까지 이동하지 않은 경우에만 엽니다.
     stage.addEventListener('pointerup', e => {
       if (!pendingTap || e.pointerId !== pendingTap.id) return;
       const down = pendingTap;
