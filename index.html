@@ -3638,7 +3638,7 @@
           + ') translate(' + (-cx) + ' ' + (-cy) + ')';
         for (const item of pieces) item.setAttribute('transform', transform);
       };
-      const titleWidth = Math.min(safeWidth * (stacked ? .58 : .46), space * (stacked ? .43 : .59), 370);
+      const titleWidth = Math.min(safeWidth * (stacked ? .72 : .57), space * (stacked ? .545 : .73), 456);
       place(headings, 955, 147, top + space * (stacked ? .155 : .186), titleWidth / 496);
       if (stacked) {
         const scale = Math.min(safeWidth * .704 / 467, space * .623 / 630);
@@ -3683,18 +3683,19 @@
       if (compact) {
         // 왼쪽부터 36개의 점선을 스크롤로 이어 두고, 글자는 화면 폭과 높이에 맞춥니다.
         const landscape = w > h * 1.12;
-        const typeSize = clamp(14, Math.min(w/20.8, (h-top-bottom)/30), 23);
+        const typeSize = clamp(14, Math.min(w/24, (h-top-bottom)/33), 21);
         typeScale = typeSize / 25;
-        pitch = clamp(32, typeSize * 1.9, 44);
+        // 인사말보다 넓은 간격을 남기고, 작은 화면에서도 터치 폭은 24px 이상으로 둡니다.
+        pitch = clamp(24, typeSize * 1.5, 32);
         const textRun = maxWord * typeScale + 7;
         const upper = Math.sin((stacked ? 53 : 47.62) * Math.PI / 180);
         pad = bottom + Math.max(12, typeSize * .76);
         const available = h - top - pad;
-        const fraction = landscape ? .385 : stacked ? .305 : .332;
+        const fraction = landscape ? .336 : stacked ? .267 : .284;
         sin = Math.min(upper, available * fraction / textRun);
         angle = Math.asin(sin) * 180 / Math.PI;
         cos = Math.cos(angle * Math.PI / 180);
-        span = Math.max(textRun * sin, Math.min(available * (stacked ? .267 : .27), typeSize * 15));
+        span = Math.max(textRun * sin, Math.min(available * (stacked ? .218 : .222), typeSize * 12.5));
         hem = span + pad;
         firstFoot = leftInset + 18 + (span * depth[0] + pad) * cos / sin;
         trackWidth = Math.ceil(firstFoot + (lines.length - 1)*pitch/sin + rightInset + 20);
@@ -3711,7 +3712,7 @@
       stage.setAttribute('viewBox', '0 0 ' + trackWidth + ' ' + end);
       surface.setAttribute('width', trackWidth);
       surface.setAttribute('height', end);
-      const mark = compact ? clamp(.72, typeScale/.92, 1) : 1;
+      const mark = compact ? clamp(.65, typeScale/.92, 1) : 1;
       stitches.setAttribute('stroke-width', 2.32 * mark);
       stitches.setAttribute('stroke-dasharray', (4.65*mark) + ' ' + (6.2*mark));
       lines.forEach((line,i) => {
@@ -3727,7 +3728,7 @@
         keys[i].setAttribute('y',compact ? -pitch/2 : -14);
         keys[i].setAttribute('height',compact ? pitch : 28);
       });
-      const initial = Math.max(0, firstFoot - leftInset - w * .16);
+      const initial = Math.max(0, firstFoot - leftInset - Math.min(w * .11, 1.35 * pitch / sin));
       band.scrollLeft = compact ? (progress === null ? initial : progress * (trackWidth - w)) : 0;
       if (current >= 0) { paint(current); reveal(current,false); }
     }
@@ -3747,7 +3748,7 @@
         // 글자 윗획을 지날 때 바로 옆 점선으로 인사가 바뀌지 않게 합니다.
         if (i === current && along > -3 && along < length+3 && normal < 0) {
           const overWords = along <= 1.5 + artwork[i].width * typeScale;
-          reading = normal >= (overWords ? 4 - pitch : -23);
+          reading = normal >= (overWords ? 4 - pitch : Math.max(-23, 8 - pitch));
         }
       });
       if (!touch && source === 'mouse' && reading) return current;
