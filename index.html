@@ -9,7 +9,12 @@
   <link rel="icon" href="data:,">
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; background: #64132d; }
+    html {
+      --paper-color: #64132d;
+      --tuft: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iOTYzLjU3OSA1NDQuMTA1IDIwIDIwIj48cG9seWdvbiBmaWxsPSIjZmZmIiBwb2ludHM9Ijk4MS40ODcgNTU0LjAzNSA5ODEuMjk0IDU1NC43OTYgOTgxLjQ4MyA1NTUuNjA4IDk4MS4yMDYgNTU2LjM1IDk4MC44MjMgNTU3LjAzOCA5ODAuMzYyIDU1Ny42NjMgOTc5Ljg5NiA1NTguMjU5IDk3OS40OTUgNTU4Ljg5NCA5NzkuMjUxIDU1OS43MTIgOTc4LjQ3NyA1NjAuMDA5IDk3Ny45NzIgNTYwLjYxNSA5NzcuMjI1IDU2MC44NjMgOTc2LjUzNCA1NjEuMTc2IDk3NS44MDUgNTYxLjM4MyA5NzUuMTI5IDU2MS44MzcgOTc0LjM0MyA1NjEuODE5IDk3My41NzYgNTYyLjA1NyA5NzIuNzgzIDU2Mi4wODIgOTcyLjAzIDU2MS44MDMgOTcxLjI0OSA1NjEuNzA1IDk3MC41MzMgNTYxLjM4IDk2OS43OTggNTYxLjEwMSA5NjkuMzMgNTYwLjM4OCA5NjguNTUxIDU2MC4xNTYgOTY4LjE4MiA1NTkuNDI3IDk2Ny41OTUgNTU4Ljk0MiA5NjcuMTc1IDU1OC4zMTEgOTY2LjQxNSA1NTcuODYzIDk2Ni4xNDkgNTU3LjExMiA5NjYuMzQxIDU1Ni4yMyA5NjUuNjQgNTU1LjYxNCA5NjUuNjQ5IDU1NC44MTYgOTY1LjQ5MyA1NTQuMDM1IDk2NS42ODkgNTUzLjI1OCA5NjUuOTMyIDU1Mi41MTQgOTY2LjI1IDU1MS44MTIgOTY2LjExMyA1NTAuOTQzIDk2Ni43NjggNTUwLjM5NSA5NjcuMzA5IDU0OS44NDcgOTY3LjU5NiA1NDkuMTI2IDk2OC4xMTEgNTQ4LjU2OSA5NjguNTkgNTQ3Ljk1OSA5NjkuMTk3IDU0Ny40ODEgOTY5LjkxMyA1NDcuMTgxIDk3MC41OTggNTQ2Ljg0NyA5NzEuMzY2IDU0Ni43NTEgOTcyLjAwNiA1NDYuMTQ5IDk3Mi43OTcgNTQ2LjEyOCA5NzMuNTc2IDU0Ni4zMTcgOTc0LjMyNCA1NDYuNDQ0IDk3NS4wNSA1NDYuNjI1IDk3NS44NTIgNTQ2LjUzNCA5NzYuNjk5IDU0Ni40OTcgOTc3LjI2MSA1NDcuMTQyIDk3OC4xMDYgNTQ3LjI1NyA5NzguNjczIDU0Ny44MjYgOTc5LjA2IDU0OC41NTMgOTc5LjU1MSA1NDkuMTMzIDk4MC4wNyA1NDkuNjk3IDk4MC43NSA1NTAuMjAxIDk4MC42MjUgNTUxLjExNSA5ODAuODU0IDU1MS44MjcgOTgxLjAyMiA1NTIuNTUzIDk4MS42NjUgNTUzLjIzOCA5ODEuNDg3IDU1NC4wMzUiLz48L3N2Zz4=");
+      cursor: var(--tuft) 10 10, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAAXNSR0IArs4c6QAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAFKADAAQAAAABAAAAFAAAAACRFdLHAAABGElEQVQ4EWNgGOyAEZcD////LwCUcwPiLiBmA+KzQHwZiPmAeDkjI+NRIE0YAA1iBOJGIP4ExLjAb6DEQSDmJWgiUFELLlOwiPfhNRCowRCLJkJChVgNBerSAuLHhHTjkJeGGcoEYwBpSyCWQeKTwpSAKUY20B0mSAYdC9MDTjZAb7ACBd4DMTdMgkT6F1A9DzAp/Ya58B9QgJlEQ5CVXwAZBhIAGwjk/AWyryGrIJEN9xnMhSD97SQagqx8GTIHzAaGow0Qg3IAqeA0UAMoa2ICoIQdEJNi6A+gemVMk5BEgAoigJgYALK4B0krbiZQoT0QfwNiXOAKUCIUtwlYZIAaZIEYVOrsBeKvQHwOiFcCsSkW5UNICABmMsYXUjuo3QAAAABJRU5ErkJggg==") 10 10, auto;
+    }
+    html, body { margin: 0; width: 100%; height: 100%; background: var(--paper-color); }
     html, body { overflow: hidden; }
     main {
       position: relative; height: 100%; width: 100%; isolation: isolate;
@@ -21,10 +26,25 @@
     .paper, .art { pointer-events: none; }
     .art { contain: paint; transform: translateZ(0); }
     #greetings { z-index: 1; overflow: hidden; touch-action: manipulation; }
-    /* Center the pointer on the 16px wool tuft, including over the greeting lines. */
-    html, #greetings, .thread {
-      cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iOTYzLjU3OSA1NDQuMTA1IDIwIDIwIj48cG9seWdvbiBmaWxsPSIjZmZmIiBwb2ludHM9Ijk4MS40ODcgNTU0LjAzNSA5ODEuMjk0IDU1NC43OTYgOTgxLjQ4MyA1NTUuNjA4IDk4MS4yMDYgNTU2LjM1IDk4MC44MjMgNTU3LjAzOCA5ODAuMzYyIDU1Ny42NjMgOTc5Ljg5NiA1NTguMjU5IDk3OS40OTUgNTU4Ljg5NCA5NzkuMjUxIDU1OS43MTIgOTc4LjQ3NyA1NjAuMDA5IDk3Ny45NzIgNTYwLjYxNSA5NzcuMjI1IDU2MC44NjMgOTc2LjUzNCA1NjEuMTc2IDk3NS44MDUgNTYxLjM4MyA5NzUuMTI5IDU2MS44MzcgOTc0LjM0MyA1NjEuODE5IDk3My41NzYgNTYyLjA1NyA5NzIuNzgzIDU2Mi4wODIgOTcyLjAzIDU2MS44MDMgOTcxLjI0OSA1NjEuNzA1IDk3MC41MzMgNTYxLjM4IDk2OS43OTggNTYxLjEwMSA5NjkuMzMgNTYwLjM4OCA5NjguNTUxIDU2MC4xNTYgOTY4LjE4MiA1NTkuNDI3IDk2Ny41OTUgNTU4Ljk0MiA5NjcuMTc1IDU1OC4zMTEgOTY2LjQxNSA1NTcuODYzIDk2Ni4xNDkgNTU3LjExMiA5NjYuMzQxIDU1Ni4yMyA5NjUuNjQgNTU1LjYxNCA5NjUuNjQ5IDU1NC44MTYgOTY1LjQ5MyA1NTQuMDM1IDk2NS42ODkgNTUzLjI1OCA5NjUuOTMyIDU1Mi41MTQgOTY2LjI1IDU1MS44MTIgOTY2LjExMyA1NTAuOTQzIDk2Ni43NjggNTUwLjM5NSA5NjcuMzA5IDU0OS44NDcgOTY3LjU5NiA1NDkuMTI2IDk2OC4xMTEgNTQ4LjU2OSA5NjguNTkgNTQ3Ljk1OSA5NjkuMTk3IDU0Ny40ODEgOTY5LjkxMyA1NDcuMTgxIDk3MC41OTggNTQ2Ljg0NyA5NzEuMzY2IDU0Ni43NTEgOTcyLjAwNiA1NDYuMTQ5IDk3Mi43OTcgNTQ2LjEyOCA5NzMuNTc2IDU0Ni4zMTcgOTc0LjMyNCA1NDYuNDQ0IDk3NS4wNSA1NDYuNjI1IDk3NS44NTIgNTQ2LjUzNCA5NzYuNjk5IDU0Ni40OTcgOTc3LjI2MSA1NDcuMTQyIDk3OC4xMDYgNTQ3LjI1NyA5NzguNjczIDU0Ny44MjYgOTc5LjA2IDU0OC41NTMgOTc5LjU1MSA1NDkuMTMzIDk4MC4wNyA1NDkuNjk3IDk4MC43NSA1NTAuMjAxIDk4MC42MjUgNTUxLjExNSA5ODAuODU0IDU1MS44MjcgOTgxLjAyMiA1NTIuNTUzIDk4MS42NjUgNTUzLjIzOCA5ODEuNDg3IDU1NC4wMzUiLz48L3N2Zz4=") 10 10,
-              url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAAXNSR0IArs4c6QAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAFKADAAQAAAABAAAAFAAAAACRFdLHAAABGElEQVQ4EWNgGOyAEZcD////LwCUcwPiLiBmA+KzQHwZiPmAeDkjI+NRIE0YAA1iBOJGIP4ExLjAb6DEQSDmJWgiUFELLlOwiPfhNRCowRCLJkJChVgNBerSAuLHhHTjkJeGGcoEYwBpSyCWQeKTwpSAKUY20B0mSAYdC9MDTjZAb7ACBd4DMTdMgkT6F1A9DzAp/Ya58B9QgJlEQ5CVXwAZBhIAGwjk/AWyryGrIJEN9xnMhSD97SQagqx8GTIHzAaGow0Qg3IAqeA0UAMoa2ICoIQdEJNi6A+gemVMk5BEgAoigJgYALK4B0krbiZQoT0QfwNiXOAKUCIUtwlYZIAaZIEYVOrsBeKvQHwOiFcCsSkW5UNICABmMsYXUjuo3QAAAABJRU5ErkJggg==") 10 10, auto;
+    /* 두 겹이 연하장과 직접 섞이도록 부모에는 transform이나 z-index를 주지 않습니다. */
+    @supports (mix-blend-mode: difference) and ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
+      #wool:not([hidden]) ~ #greetings { cursor: none; }
+      #wool::before, #wool::after {
+        content: "";
+        position: absolute; left: -10px; top: -10px; z-index: 2;
+        width: 20px; height: 20px; pointer-events: none;
+        transform: var(--position);
+        -webkit-mask: var(--tuft) center / contain no-repeat;
+        mask: var(--tuft) center / contain no-repeat;
+        mix-blend-mode: difference;
+      }
+      #wool::before { background: var(--paper-color); }
+      #wool::after { background: #fff; }
+      /* 흰 획은 종이색으로, 그 외 부분은 흰색으로 바꿉니다. */
+      @supports (mix-blend-mode: plus-lighter) {
+        #wool::before { background: #fff; }
+        #wool::after { background: var(--paper-color); mix-blend-mode: plus-lighter; }
+      }
     }
     .thread { fill: transparent; pointer-events: all; outline: none; }
     .thread:focus-visible[aria-pressed="true"] { stroke: #fff; stroke-width: 1; stroke-opacity: .5; }
@@ -56,6 +76,7 @@
   <svg class="paper" aria-hidden="true" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
     <use href="#original-paper"></use>
   </svg>
+  <div id="wool" hidden aria-hidden="true"></div>
   <svg id="greetings" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax meet"
        xmlns:xlink="http://www.w3.org/1999/xlink" role="group" aria-label="점선 속 새해 인사">
     <g id="stitches" fill="none" stroke="#fff" stroke-width="2.32" stroke-linecap="butt"
@@ -146,6 +167,13 @@
     const stitches = document.getElementById('stitches');
     const targets = document.getElementById('targets');
     const lettering = document.getElementById('lettering');
+    const wool = document.getElementById('wool');
+    function moveWool(e) {
+      if (e.pointerType !== 'mouse') return hideWool();
+      wool.style.setProperty('--position', 'translate(' + e.clientX + 'px,' + e.clientY + 'px)');
+      if (wool.hidden) wool.hidden = false;
+    }
+    function hideWool() { wool.hidden = true; }
     const segmenter = typeof Intl.Segmenter === 'function'
       ? new Intl.Segmenter('ko', {granularity: 'grapheme'}) : null;
     const split = s => segmenter ? Array.from(segmenter.segment(s), item => item.segment) : Array.from(s);
@@ -273,9 +301,13 @@
         const normal = (y - y0)*cos - (x - x0)*sin;
         const distance = Math.hypot(normal, Math.max(0, -along, along - length));
         if (distance < nearest) { result = i; nearest = distance; }
-        if (i === current && along > -3 && along < length+3 && normal >= -23 && normal < 0) reading = true;
+        // 글자 윗획을 지날 때 바로 옆 점선으로 인사가 바뀌지 않게 합니다.
+        if (i === current && along > -3 && along < length+3 && normal < 0) {
+          const overWords = along <= 1.5 + artwork[i].width * typeScale;
+          reading = normal >= (overWords ? 4 - pitch : -23);
+        }
       });
-      if (!touch && source === 'mouse' && reading && nearest > 8) return current;
+      if (!touch && source === 'mouse' && reading) return current;
       return result;
     }
     function locate(e, touch) {
@@ -285,19 +317,26 @@
       return hit(pt.x, pt.y, touch);
     }
     stage.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'touch' && e.isPrimary !== false) select(locate(e, false), 'mouse');
+      if (e.isPrimary === false) return;
+      if (e.pointerType !== 'touch') select(locate(e, false), 'mouse');
+      moveWool(e);
     });
-    stage.addEventListener('pointerleave', () => { if (source === 'mouse') clear(); });
+    stage.addEventListener('pointerleave', () => {
+      hideWool();
+      if (source === 'mouse') clear();
+    });
     stage.addEventListener('pointerdown', e => {
       if (e.isPrimary === false || e.button !== 0) return;
       const touch = e.pointerType === 'touch';
       const i = locate(e, touch);
       if (i >= 0) e.preventDefault();
       select(touch && current === i ? -1 : i, touch ? 'touch' : 'mouse');
+      moveWool(e);
     });
-    stage.addEventListener('pointercancel', clear);
-    window.addEventListener('blur', clear);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+    function resetPointer() { hideWool(); clear(); }
+    stage.addEventListener('pointercancel', resetPointer);
+    window.addEventListener('blur', resetPointer);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) resetPointer(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
     document.addEventListener('DOMContentLoaded', () => {
       // 화면과 원본의 비율이 다를 때 여백도 같은 종이 질감으로 잇습니다.
